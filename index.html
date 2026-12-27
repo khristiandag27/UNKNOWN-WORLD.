@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Unknown World</title>
+<meta name="claude:search" content="Unknown World è un RPG d'azione fantasy 3D low poly giocabile nel browser, con cinque classi, combattimento in tempo reale, un boss, missioni, bottino e inventario. Il primo capitolo si svolge a Greenhaven.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{height:100%;overflow:hidden;background:#10142a;color:#fff;font:13px/1.35 system-ui,sans-serif;touch-action:none}
+#view{display:block;width:100%;height:100%}img{image-rendering:pixelated}
+#floats{position:fixed;inset:0;pointer-events:none;overflow:hidden}#floats>*{position:absolute;left:0;top:0;text-shadow:1px 1px 0 #000,-1px 1px 0 #000;white-space:nowrap}
+#floats b{font:bold 16px ui-monospace,monospace}#floats b.big{font-size:23px}
+.mbar{text-align:center;font-size:10px}.mbar i{display:block;width:54px;height:6px;background:#000b;margin:auto}.mbar u{display:block;height:100%;background:#ff4a50}
+.npc{display:none;font-weight:700;color:#ffe9a0;font-size:12px}
+.hud{display:none}.play .hud{display:block}
+#top{position:fixed;left:calc(env(safe-area-inset-left) + 8px);top:calc(env(safe-area-inset-top) + 6px);width:min(210px,42vw);pointer-events:none;text-shadow:1px 1px 0 #000}
+.bar{position:relative;height:13px;background:#000a;border:2px solid #0d0f1c;border-radius:3px;margin-bottom:3px}.bar i{display:block;height:100%}.bar span{position:absolute;inset:-2px 0 0;text-align:center;font-size:10px}
+#hp i{background:#e0414b}#mp i{background:#3f7ff0}#st,#xp{height:8px}#st i{background:#62d262}#xp i{background:#c78bff}
+#track{font-size:11px;margin-top:3px;color:#ffe9a0}
+#map{position:fixed;right:calc(env(safe-area-inset-right) + 8px);top:calc(env(safe-area-inset-top) + 6px);width:clamp(84px,22vmin,130px);height:clamp(84px,22vmin,130px);border:2px solid #e8b84a;border-radius:8px}
+.b,#skills button{width:clamp(46px,13vmin,62px);height:clamp(46px,13vmin,62px);border:2px solid #ffffff70;background:#141833b0;color:#fff;border-radius:50%;font-size:22px;display:flex;align-items:center;justify-content:center;touch-action:none}
+.b{position:fixed}.b img{width:70%;height:70%;pointer-events:none}
+#pad{position:fixed;right:0;bottom:0}
+#atk{right:calc(env(safe-area-inset-right) + 14px);bottom:calc(env(safe-area-inset-bottom) + 18px);width:clamp(68px,19vmin,90px);height:clamp(68px,19vmin,90px)}
+#dod{right:calc(env(safe-area-inset-right) + 14px + clamp(78px,21vmin,100px));bottom:calc(env(safe-area-inset-bottom) + 10px)}
+#jmp{right:calc(env(safe-area-inset-right) + 20px);bottom:calc(env(safe-area-inset-bottom) + 22px + clamp(72px,20vmin,94px))}
+#par{right:calc(env(safe-area-inset-right) + 14px + clamp(68px,19vmin,86px));bottom:calc(env(safe-area-inset-bottom) + 14px + clamp(54px,15vmin,70px))}
+#skills{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 8px);display:flex;gap:6px}
+#skills button{position:relative;width:clamp(40px,11vmin,54px);height:clamp(40px,11vmin,54px);border-radius:10px}#skills button i{position:absolute;font:bold 17px system-ui}.cd{opacity:.45}
+#bag,#cog,#pot{top:calc(env(safe-area-inset-top) + 6px);width:44px;height:44px;font-size:19px;right:calc(env(safe-area-inset-right) + 16px + clamp(84px,22vmin,130px))}
+#cog{margin-right:50px}#pot{margin-right:100px}
+@media (orientation:portrait){#skills{left:auto;transform:none;right:8px;bottom:calc(env(safe-area-inset-bottom) + 200px);flex-direction:column}#bag,#cog,#pot{right:calc(env(safe-area-inset-right) + 8px);margin:0;top:calc(env(safe-area-inset-top) + 100px)}#cog{top:calc(env(safe-area-inset-top) + 150px)}#pot{top:calc(env(safe-area-inset-top) + 200px)}}
+#stick{position:fixed;width:120px;height:120px;border:2px solid #ffffff50;border-radius:50%;left:calc(env(safe-area-inset-left) + 24px);bottom:calc(env(safe-area-inset-bottom) + 24px);pointer-events:none}
+#knob{position:absolute;left:35px;top:35px;width:46px;height:46px;border-radius:50%;background:#ffffff70}
+@media (hover:hover) and (pointer:fine){#stick,#dod,#jmp,#par,#atk{display:none!important}}
+#boss{display:none;position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 58px);transform:translateX(-50%);width:min(340px,60vw);text-align:center;font-weight:700;text-shadow:1px 1px 0 #000;pointer-events:none}#boss i{display:block;height:10px;background:#000b}#boss u{display:block;height:100%;background:#ff2a70}
+#toast{position:fixed;left:50%;top:27%;transform:translateX(-50%);background:#141833e0;border:1px solid #e8b84a;border-radius:8px;padding:7px 14px;opacity:0;transition:opacity .25s;pointer-events:none;width:max-content;max-width:80%;text-align:center;z-index:9}
+#talk{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 74px)}
+#flash{position:fixed;inset:0;box-shadow:inset 0 0 80px #f00;opacity:0;pointer-events:none}
+button{font:inherit;color:#fff;background:#262c52;border:2px solid #59639a;padding:8px 12px;border-radius:8px;touch-action:manipulation;cursor:pointer}button.on{border-color:#ffd36a;background:#55461d}button:disabled{opacity:.45}
+#panel{display:none;position:fixed;inset:0;background:#0d1026f2;flex-direction:column;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 10px calc(env(safe-area-inset-bottom) + 20px);overflow:auto;touch-action:pan-y;z-index:6;text-align:center}
+nav,.row{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:700px}.col,.branch{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.cell{width:54px;height:54px;border:2px solid;border-radius:8px;background:#1b2042;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none}.cell img{width:36px;height:36px;pointer-events:none}.cell small{font-size:8px}.cell.sel{background:#55461d}.cell em{position:absolute;right:3px;top:0;color:#ffd36a;font-size:10px}
+.card{background:#1b2042;border-radius:10px;padding:8px 12px;max-width:520px}.card img,.shop img{width:36px;height:36px}.mini{padding:4px 8px}
+.shop{display:flex;flex-direction:column;align-items:center;width:130px;background:#1b2042;border-radius:10px;padding:6px;gap:3px;font-size:11px}
+.up{color:#6f6}.down{color:#f77}.hint,small{opacity:.75}.hint{max-width:560px;font-size:12px}
+.ghost{position:fixed;width:44px;height:44px;transform:translate(-50%,-50%);pointer-events:none;z-index:20}
+#create{position:fixed;top:0;bottom:0;left:0;width:min(400px,100%);overflow:auto;touch-action:pan-y;background:linear-gradient(90deg,#0d1026f5,#0d1026c0);display:flex;flex-direction:column;align-items:center;gap:7px;padding:calc(env(safe-area-inset-top) + 10px) 10px 20px calc(env(safe-area-inset-left) + 10px);z-index:8}
+#create h1{font:900 25px ui-monospace,monospace;color:#ffd36a;text-shadow:3px 3px 0 #5a2a80}.sw span{width:64px;text-align:right;align-self:center}.sw button{width:30px;height:30px;padding:0}.sw button.on{border:3px solid #fff}
+button.go{background:#2f7a48;border-color:#8fe0a0;font-size:16px;font-weight:700}
+@media (orientation:portrait){#create{width:100%;top:38%;background:#0d1026ee}}
+</style>
+</head>
+<body>
+<div id="floats"></div><div id="flash"></div>
+<div class="hud">
+<div id="top"><div class="bar" id="hp"><i></i><span></span></div><div class="bar" id="mp"><i></i><span></span></div><div class="bar" id="st"><i></i><span></span></div><div class="bar" id="xp"><i></i><span></span></div><div id="info"></div><div id="track"></div></div>
+<canvas id="map" width="120" height="120"></canvas>
+<div id="boss">Cavaliere maledetto<i><u></u></i></div>
+<div id="stick"><div id="knob"></div></div>
+<button class="b" id="atk" aria-label="Attacca"></button><button class="b" id="dod" aria-label="Schiva">🤸</button><button class="b" id="jmp" aria-label="Salta">⤒</button><button class="b" id="par" aria-label="Para">🛡️</button>
+<div id="skills"></div>
+<button class="b" id="bag" aria-label="Zaino">🎒</button><button class="b" id="cog" aria-label="Menu">⚙️</button><button class="b" id="pot" aria-label="Pozione">❤️</button>
+<button id="talk"></button>
+</div>
+<div id="toast"></div><div id="panel"></div><div id="create"></div>
+<div id="loading" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#10142a;font-size:17px;z-index:30">Caricamento del mondo…</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/SkeletonUtils.js"></script>
+<script src="assets.js"></script><script src="data.js"></script><script src="world.js"></script><script src="actors.js"></script><script src="models.js"></script>
+</body>
+</html>
